@@ -93,6 +93,16 @@ h1, h2, h3, p { margin: 0; }
 :root[lang="km"] h1, :root[lang="km"] h2, :root[lang="km"] h3 { letter-spacing: 0; line-height: 1.45; }
 :root[lang="km"] .hero h2 { font-size: clamp(24px, 4.2vw, 36px); }
 
+/* Photo editing */
+.linkbtn { margin-left: 8px; padding: 4px; border: 0; background: none; color: var(--muted); font-size: 13px; text-decoration: underline; }
+.editbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; padding: 12px; background: var(--basil-soft); border-radius: 10px; }
+.editbar p { flex: 1 1 260px; font-size: 13.5px; }
+.editbar .edit-msg { flex-basis: 100%; color: var(--danger); font-weight: 600; }
+.editbar .edit-msg:empty { display: none; }
+.editbar button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-weight: 600; }
+.edit-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.edit-row button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; }
+
 /* Hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 16px; padding: 24px; background: var(--basil-soft); border-radius: 16px; }
 .hero .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--basil); }
@@ -135,7 +145,8 @@ h1, h2, h3, p { margin: 0; }
 .sec h2 { font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.01em; margin: 22px 0 12px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 .dish { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.tile { width: 72px; height: 72px; display: grid; place-items: center; font-size: 36px; background: var(--surface-2); border-radius: 10px; }
+.tile { width: 72px; height: 72px; display: grid; place-items: center; font-size: 36px; background: var(--surface-2); border-radius: 10px; overflow: hidden; }
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dish h3 { font-size: 16px; font-weight: 600; line-height: 1.3; }
 .badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--basil-soft); color: var(--basil); font-size: 11px; font-weight: 600; vertical-align: 2px; }
 .desc { margin: 2px 0 6px; color: var(--muted); font-size: 13.5px; }
@@ -258,6 +269,13 @@ a.place { justify-content: center; text-decoration: none; }
         </div>
         <span class="mode-note" id="mode-note"></span>
       </div>
+      <div class="editbar" id="editbar" hidden>
+        <p>Editing photos. Photos show on this device only until you save the page file and upload it to your hosting.</p>
+        <button type="button" id="save-page">Save page file</button>
+        <button type="button" id="edit-done">Done</button>
+        <p class="edit-msg" id="edit-msg" aria-live="polite"></p>
+      </div>
+      <input type="file" id="photo-input" accept="image/*" hidden>
       <div class="filters" id="chips"></div>
       <div id="menu"></div>
     </section>
@@ -314,7 +332,7 @@ a.place { justify-content: center; text-decoration: none; }
       </div>
     </aside>
   </div>
-  <footer class="foot">PICH CAFE · open 6:00 am – 5:00 pm · delivery or pickup</footer>
+  <footer class="foot">PICH CAFE · open 6:00 am – 5:00 pm · delivery or pickup <button type="button" class="linkbtn" id="edit-toggle">Edit menu photos</button></footer>
 </div>
 
 <main id="done" class="wrap" hidden></main>
@@ -354,16 +372,16 @@ a.place { justify-content: center; text-decoration: none; }
   // Paste your Cloudflare Worker address between the quotes (see setup-steps.md).
   // Leave it empty to use the Telegram link only.
   var ORDER_ENDPOINT = 'https://raaa.darakhyt9999.workers.dev';
-  var CATS = ['Rice & Noodles', 'Drinks'];
+  var CATS = ['Noodles', 'Drinks'];
   var MENU = [
-    { id: 'r6', cat: 'Rice & Noodles', name: 'Koreno Noodle', desc: '', price: 0.86, emoji: '🥢', veg: true, spice: 0, time: 12 },
+    { id: 'r6', cat: 'Noodles', name: 'Koreno Noodle', desc: '', price: 0.88, emoji: '🥢', veg: true, spice: 0, time: 12 },
     { id: 'd1', cat: 'Drinks', name: 'Iced Lemon Tea', desc: '', price: 0.75, emoji: '🍋', veg: true, spice: 0, time: 3 },
     { id: 'd2', cat: 'Drinks', name: 'Iced Coffee with Milk', desc: '', price: 0.75, emoji: '☕', veg: true, spice: 0, time: 3 },
-    { id: 'd3', cat: 'Drinks', name: 'Fresh Coconut', desc: '', price: 0.86, emoji: '🥥', veg: true, spice: 0, time: 2 },
+    { id: 'd3', cat: 'Drinks', name: 'Fresh Coconut', desc: '', price: 0.88, emoji: '🥥', veg: true, spice: 0, time: 2 },
     { id: 'd5', cat: 'Drinks', name: 'Milk Tea', desc: '', price: 0.75, emoji: '🧋', veg: true, spice: 0, time: 3 },
-    { id: 'd6', cat: 'Drinks', name: 'Passion Fruit Milk', desc: '', price: 0.86, emoji: '🍹', veg: true, spice: 0, time: 4 },
+    { id: 'd6', cat: 'Drinks', name: 'Passion Fruit Milk', desc: '', price: 0.88, emoji: '🍹', veg: true, spice: 0, time: 4 },
     { id: 'd7', cat: 'Drinks', name: 'Ice Latte', desc: '', price: 1, emoji: '☕', veg: true, spice: 0, time: 3 },
-    { id: 'd8', cat: 'Drinks', name: 'Passion Fruit Soda', desc: '', price: 0.86, emoji: '🥤', veg: true, spice: 0, time: 3 },
+    { id: 'd8', cat: 'Drinks', name: 'Passion Fruit Soda', desc: '', price: 0.88, emoji: '🥤', veg: true, spice: 0, time: 3 },
     { id: 'd9', cat: 'Drinks', name: 'Iced Lemon Green Tea', desc: '', price: 0.75, emoji: '🍵', veg: true, spice: 0, time: 3 },
     { id: 'd10', cat: 'Drinks', name: 'Matcha Latte', desc: '', price: 1.25, emoji: '🍵', veg: true, spice: 0, time: 4 }
   ];
@@ -395,6 +413,16 @@ a.place { justify-content: center; text-decoration: none; }
     '$1.50, free over $20': '$1.50 ឥតគិតថ្លៃលើសពី $20',
     'free over': 'ឥតគិតថ្លៃលើសពី',
     'Free delivery': 'ដឹកជញ្ជូនឥតគិតថ្លៃ',
+    'Edit menu photos': 'កែរូបភាពម៉ឺនុយ',
+    'Editing photos. Photos show on this device only until you save the page file and upload it to your hosting.': 'កំពុងកែរូបភាព។ រូបភាពបង្ហាញលើឧបករណ៍នេះប៉ុណ្ណោះ រហូតដល់អ្នករក្សាទុកឯកសារទំព័រ ហើយបង្ហោះទៅកន្លែងរក្សាទុកគេហទំព័ររបស់អ្នក។',
+    'Save page file': 'រក្សាទុកឯកសារទំព័រ',
+    'Done': 'រួចរាល់',
+    'Change photo': 'ប្តូររូបភាព',
+    'Add photo': 'បន្ថែមរូបភាព',
+    'Remove photo': 'លុបរូបភាព',
+    'That file is not a picture.': 'ឯកសារនេះមិនមែនជារូបភាពទេ។',
+    'Could not save the photo on this device.': 'មិនអាចរក្សាទុករូបភាពលើឧបករណ៍នេះបានទេ។',
+    'Could not read the page file. Open the hosted website address and try again.': 'មិនអាចអានឯកសារទំព័របានទេ។ សូមបើកអាសយដ្ឋានគេហទំព័រដែលបានបង្ហោះ ហើយសាកល្បងម្តងទៀត។',
     'Pickup': 'មកយកខ្លួនឯង',
     'Ready in about 15 min': 'រួចក្នុងរយៈ ១៥ នាទី',
     'Payment': 'ការទូទាត់',
@@ -467,7 +495,7 @@ a.place { justify-content: center; text-decoration: none; }
     'We could not send your order automatically. Use the Telegram button.': 'មិនអាចផ្ញើការកុម្ម៉ង់ដោយស្វ័យប្រវត្តិបានទេ។ សូមប្រើប៊ូតុង Telegram។'
   };
   var KM_DISH = {
-    r6: ['មី​​ Koreno', ''],
+    r6: ['មី koreno', ''],
     d1: ['តែក្រូចឆ្មាទឹកកក', ''],
     d2: ['កាហ្វេទឹកដោះគោទឹកកក', ''],
     d3: ['ទឹកដូងស្រស់', ''],
@@ -478,6 +506,11 @@ a.place { justify-content: center; text-decoration: none; }
     d9: ['តែបៃតងក្រូចឆ្មាទឹកកក', ''],
     d10: ['ម៉ាត់ឆាឡាតេ', '']
   };
+  // Dish photos: id -> picture (a data: address or a file path such as images/milk-tea.jpg). A dish without one shows its emoji.
+  var DISH_IMG = {};
+  var userPhotos = {};
+  try { userPhotos = JSON.parse(localStorage.getItem('pich-cafe-photos') || '{}') || {}; } catch (e) { userPhotos = {}; }
+  function photoFor(id) { return Object.prototype.hasOwnProperty.call(userPhotos, id) ? userPhotos[id] : (DISH_IMG[id] || ''); }
   var lang = 'en';
   try {
     var savedLang = localStorage.getItem('pich-cafe-lang');
@@ -576,10 +609,10 @@ a.place { justify-content: center; text-decoration: none; }
       if (!inCat.length) return;
       html += '<section class="sec"><h2>' + esc(tr(c)) + '</h2><div class="grid">';
       inCat.forEach(function (m) {
-        html += '<article class="dish"><div class="tile" aria-hidden="true">' + m.emoji + '</div><div>' +
+        html += '<article class="dish"><div class="tile" aria-hidden="true">' + (photoFor(m.id) ? '<img src="' + esc(photoFor(m.id)) + '" alt="" loading="lazy">' : m.emoji) + '</div><div>' +
           '<h3>' + esc(dishName(m)) + (m.veg ? '<span class="badge">' + tr('Veg') + '</span>' : '') + '</h3>' +
           (dishDesc(m) ? '<p class="desc">' + esc(dishDesc(m)) + '</p>' : '') +
-          '<div class="meta"><span>' + m.time + ' ' + tr('min') + '</span>' + spiceHTML(m.spice) + '</div>' +
+          '<div class="meta"><span>' + m.time + ' ' + tr('min') + '</span>' + spiceHTML(m.spice) + '</div>' + editRow(m) +
           '<div class="dish-foot"><span class="price">' + money(m.price) + '</span><span data-slot="' + m.id + '">' + actionHTML(m.id) + '</span></div>' +
           '</div></article>';
       });
@@ -913,6 +946,83 @@ a.place { justify-content: center; text-decoration: none; }
   setHdr();
   window.addEventListener('resize', setHdr);
   if (window.ResizeObserver) new ResizeObserver(setHdr).observe($('.top'));
+
+  // Photo editing: photos are kept on this device; "Save page file" writes them into a new copy of the page
+  function editRow(m) {
+    if (!state.edit) return '';
+    var has = !!photoFor(m.id);
+    return '<div class="edit-row"><button type="button" data-photo="' + m.id + '">' + tr(has ? 'Change photo' : 'Add photo') + '</button>' +
+      (has ? '<button type="button" data-unphoto="' + m.id + '">' + tr('Remove photo') + '</button>' : '') + '</div>';
+  }
+  var photoTarget = null, photoInput = $('#photo-input'), editMsg = $('#edit-msg');
+  function persistPhotos() {
+    try { localStorage.setItem('pich-cafe-photos', JSON.stringify(userPhotos)); return true; } catch (e) { return false; }
+  }
+  function setEdit(on) {
+    state.edit = on;
+    $('#editbar').hidden = !on;
+    $('#edit-toggle').hidden = on;
+    editMsg.textContent = '';
+    renderMenu();
+  }
+  $('#edit-toggle').addEventListener('click', function () { setEdit(true); });
+  $('#edit-done').addEventListener('click', function () { setEdit(false); });
+  menuEl.addEventListener('click', function (e) {
+    var add = e.target.closest('[data-photo]');
+    if (add) { photoTarget = add.getAttribute('data-photo'); photoInput.click(); return; }
+    var rem = e.target.closest('[data-unphoto]');
+    if (rem) {
+      userPhotos[rem.getAttribute('data-unphoto')] = '';
+      editMsg.textContent = persistPhotos() ? '' : tr('Could not save the photo on this device.');
+      renderMenu();
+    }
+  });
+  photoInput.addEventListener('change', function () {
+    var f = photoInput.files && photoInput.files[0];
+    photoInput.value = '';
+    if (!f || !photoTarget) return;
+    var id = photoTarget;
+    var bad = function () { editMsg.textContent = tr('That file is not a picture.'); };
+    if (!/^image\//.test(f.type)) { bad(); return; }
+    var reader = new FileReader();
+    reader.onerror = bad;
+    reader.onload = function () {
+      var img = new Image();
+      img.onerror = bad;
+      img.onload = function () {
+        var S = 320, c = document.createElement('canvas');
+        c.width = S; c.height = S;
+        var side = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, S, S);
+        userPhotos[id] = c.toDataURL('image/jpeg', 0.82);
+        editMsg.textContent = persistPhotos() ? '' : tr('Could not save the photo on this device.');
+        renderMenu();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+  $('#save-page').addEventListener('click', function () {
+    fetch(location.href.split('#')[0], { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('read'); return r.text(); })
+      .then(function (src) {
+        var merged = {};
+        Object.keys(DISH_IMG).forEach(function (k) { merged[k] = DISH_IMG[k]; });
+        Object.keys(userPhotos).forEach(function (k) { if (userPhotos[k]) merged[k] = userPhotos[k]; else delete merged[k]; });
+        var re = /var DISH_IMG = \{[^\n]*\};/;
+        if (!re.test(src)) throw new Error('shape');
+        var out = src.replace(re, function () { return 'var DISH_IMG = ' + JSON.stringify(merged).replace(/</g, '\\u003c') + ';'; });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([out], { type: 'text/html' }));
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        editMsg.textContent = '';
+      })
+      .catch(function () { editMsg.textContent = tr('Could not read the page file. Open the hosted website address and try again.'); });
+  });
 
   var langBtn = $('#lang');
   function syncLangBtn() {
